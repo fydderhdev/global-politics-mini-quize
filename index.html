@@ -1,1 +1,164 @@
 
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<title>Global Politics Quiz</title>
+
+<style>
+
+:root{--bg:#f3f6fb;--card:#fff;--ink:#14213d;--mute:#5f6b85;--line:#e1e7f2;--pri:#2457ff;--pri2:#5a8bff;--ok:#12a36b;--bad:#e5484d;--okbg:#e4f7ee;--badbg:#fdeaea;--sh:0 8px 28px rgba(20,40,100,.09);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--card:#172038;--ink:#eef2ff;--mute:#9aa7c7;--line:#27324f;--pri:#6b94ff;--pri2:#9db8ff;--ok:#3ddc97;--bad:#ff6b70;--okbg:#10382b;--badbg:#3d1c20;--sh:0 8px 28px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1424;--card:#172038;--ink:#eef2ff;--mute:#9aa7c7;--line:#27324f;--pri:#6b94ff;--pri2:#9db8ff;--ok:#3ddc97;--bad:#ff6b70;--okbg:#10382b;--badbg:#3d1c20;--sh:0 8px 28px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit}
+
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+
+.top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+
+.brand{font-weight:800;font-size:20px;letter-spacing:-.4px;margin-right:auto}
+
+.brand span{color:var(--pri)}
+.tbtn{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--sh)}
+
+h1{margin:0 0 8px;font-size:30px;line-height:1.15;letter-spacing:-.8px}
+
+p{margin:0 0 14px;color:var(--mute)}
+
+.btn{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border:0;border-radius:14px;padding:14px 22px;font-weight:700;cursor:pointer;width:100%;font-size:16px}
+
+.btn.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.globe{font-size:54px;margin-bottom:6px}
+
+.stats{display:flex;gap:10px;margin:16px 0}
+.stats div{flex:1;background:var(--bg);border-radius:14px;padding:10px;text-align:center}
+
+.stats b{display:block;font-size:20px}.stats span{font-size:12px;color:var(--mute)}
+
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);margin-bottom:8px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-weight:600}
+
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:18px}
+
+.bar b{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--pri2));border-radius:9px;transition:width .35s}
+
+.q{font-size:21px;font-weight:700;line-height:1.3;margin:0 0 16px;letter-spacing:-.3px}
+
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:10px;cursor:pointer;transition:.15s}
+.opt:hover:not(:disabled){border-color:var(--pri)}
+
+.opt i{flex:none;width:26px;height:26px;border-radius:8px;background:var(--bg);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}
+
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok i{background:var(--ok);color:#fff}
+
+.opt.no{border-color:var(--bad);background:var(--badbg)}.opt.no i{background:var(--bad);color:#fff}
+
+.opt:disabled{cursor:default}
+
+.why{border-radius:14px;padding:12px 14px;margin:6px 0 14px;font-size:15px;background:var(--bg);border-left:4px solid var(--pri)}
+
+.why b{display:block;margin-bottom:2px}
+
+.ring{width:140px;height:140px;margin:6px auto 12px;display:block}
+
+.score{text-align:center}
+
+.score h1{font-size:34px}
+
+.rev{margin:14px 0;text-align:left}
+
+.rev div{padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+
+.rev b{display:block}
+
+.rev span{color:var(--ok)}
+
+.hide{display:none}
+
+.note{text-align:center;font-size:12px;color:var(--mute);margin-top:14px}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="wrap">
+  <div class="top"><div class="brand">Global <span>Politics</span> Quiz</div><button class="tbtn" id="theme" aria-label="Toggle theme">🌓</button></div>
+  <div id="app"></div>
+  <div class="note">Facts checked against news and official sources as of December 2026.</div>
+</div>
+<script>
+// [question, [options], correctIndex, explanation, category]
+const Q=[
+["How many permanent members does the UN Security Council have?",["3","5","7","10"],1,"The five permanent members (China, France, Russia, the United Kingdom and the United States) each hold veto power.","UN"],
+["Which of these countries is NOT a permanent member of the UN Security Council?",["France","China","Germany","Russia"],2,"Germany is often discussed as a candidate for a seat, but the permanent five have not changed since the UN began.","UN"],
+["In what year was the United Nations founded?",["1919","1945","1955","1961"],1,"The UN was founded in 1945 after the Second World War, replacing the League of Nations.","UN"],
+["How many member states are in the UN General Assembly?",["151","175","193","210"],2,"The UN has 193 member states. Each has one vote in the General Assembly.","UN"],
+["António Guterres, whose term as UN Secretary-General ends on 31 December 2026, comes from which country?",["Spain","Brazil","Portugal","Greece"],2,"Guterres is Portuguese. As of early December 2026, the Security Council had still not agreed on his successor.","UN"],
+["Up to the end of 2026, how many people have served as UN Secretary-General?",["5","7","9","12"],2,"Nine people have held the role, and no woman has yet. The next one will be the tenth.","UN"],
+["How many member countries does NATO have?",["28","30","32","36"],2,"NATO has 32 members after Finland joined in 2023 and Sweden in 2024.","Alliances"],
+["Which country became NATO’s 32nd member in March 2024?",["Finland","Sweden","Ukraine","Austria"],1,"Sweden joined on 7 March 2024. Finland had joined the year before, in April 2023.","Alliances"],
+["What does Article 5 of the NATO treaty say?",["Members must spend 2% of GDP on defence","An attack on one member is an attack on all","Members must hold joint elections","Members cannot leave the alliance"],1,"Article 5 is the collective defence clause. The 2% spending target is a separate commitment agreed in 2014.","Alliances"],
+["How many member states does the European Union have?",["25","27","30","32"],1,"The EU has 27 members. Of those, 23 are also in NATO.","Alliances"],
+["Which of these is NOT currently a member of the G7?",["Canada","Japan","Italy","Russia"],3,"Russia was part of the G8 but was suspended in 2014 and is not in today’s G7.","Alliances"],
+["Which city is home to the headquarters of the World Trade Organization?",["Geneva","New York","Brussels","Vienna"],0,"The WTO is based in Geneva, Switzerland.","Institutions"],
+["Where is the headquarters of the African Union?",["Nairobi","Addis Ababa","Abuja","Cairo"],1,"The African Union is headquartered in Addis Ababa, Ethiopia.","Institutions"],
+["Which city hosts the headquarters of ECOWAS, the West African regional bloc?",["Accra","Dakar","Lagos","Abuja"],3,"ECOWAS has its commission headquarters in Abuja, Nigeria.","Institutions"]
+];
+const $=id=>document.getElementById(id);
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let best=0,played=0;
+try{best=+localStorage.getItem("gpq_best")||0;played=+localStorage.getItem("gpq_played")||0}catch(e){}
+let theme="";try{theme=localStorage.getItem("gpq_theme")||""}catch(e){}
+const setTheme=()=>{theme?document.documentElement.setAttribute("data-theme",theme):document.documentElement.removeAttribute("data-theme")};setTheme();
+$("theme").onclick=()=>{const dark=document.documentElement.getAttribute("data-theme")==="dark"||(!theme&&matchMedia("(prefers-color-scheme:dark)").matches);theme=dark?"light":"dark";setTheme();try{localStorage.setItem("gpq_theme",theme)}catch(e){}};
+
+let run=[],i=0,score=0,streak=0,maxStreak=0,missed=[],locked=false;
+const N=10;
+function home(){
+  $("app").innerHTML=`<div class="card"><div class="globe">🌍</div><h1>How well do you know global politics?</h1><p>${N} random questions on the UN, alliances and international institutions. Every answer comes with a short explanation.</p>
+  <div class="stats"><div><b>${best?best+"/"+N:"–"}</b><span>Best score</span></div><div><b>${played}</b><span>Rounds played</span></div><div><b>${Q.length}</b><span>Questions</span></div></div>
+  <button class="btn" id="go">Start quiz</button></div>`;
+  $("go").onclick=start;
+}
+function start(){run=sh(Q).slice(0,N).map(q=>{const idx=sh(q[1].map((_,k)=>k));return{q:q[0],o:idx.map(k=>q[1][k]),a:idx.indexOf(q[2]),w:q[3],c:q[4]}});i=0;score=0;streak=0;maxStreak=0;missed=[];ask()}
+function ask(){
+  locked=false;const r=run[i];
+  $("app").innerHTML=`<div class="card"><div class="meta"><span>Question ${i+1} of ${N}</span><span class="chip">${r.c}</span><span>🔥 ${streak}</span></div>
+  <div class="bar"><b style="width:${i/N*100}%"></b></div><h2 class="q">${r.q}</h2>
+  ${r.o.map((t,k)=>`<button class="opt" data-k="${k}"><i>${"ABCD"[k]}</i><span>${t}</span></button>`).join("")}
+  <div id="fb"></div></div>`;
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+}
+function pick(k){
+  if(locked)return;locked=true;const r=run[i],good=k===r.a;
+  document.querySelectorAll(".opt").forEach((b,n)=>{b.disabled=true;if(n===r.a)b.classList.add("ok");else if(n===k)b.classList.add("no")});
+  if(good){score++;streak++;maxStreak=Math.max(maxStreak,streak)}else{streak=0;missed.push({q:r.q,a:r.o[r.a]})}
+  $("fb").innerHTML=`<div class="why"><b>${good?"✅ Correct!":"❌ Not quite."}</b>${r.w}</div><button class="btn" id="nx">${i+1<N?"Next question":"See my results"}</button>`;
+  $("nx").onclick=()=>{i++;i<N?ask():finish()};$("nx").focus();
+}
+function finish(){
+  played++;const nb=score>best;if(nb)best=score;
+  try{localStorage.setItem("gpq_best",best);localStorage.setItem("gpq_played",played)}catch(e){}
+  const p=score/N,msg=p===1?"Perfect score! Diplomat-level knowledge.":p>=.8?"Excellent. You follow world affairs closely.":p>=.5?"Solid effort. A few gaps to fill.":"A good start. Try again and see how much you improve.";
+  const C=2*Math.PI*54;
+  $("app").innerHTML=`<div class="card score"><svg class="ring" viewBox="0 0 140 140"><circle cx="70" cy="70" r="54" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="70" cy="70" r="54" fill="none" stroke="var(--pri)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 70 70)"/><text x="70" y="78" text-anchor="middle" font-size="30" font-weight="800" fill="var(--ink)">${score}/${N}</text></svg>
+  <h1>${msg}</h1><p>${nb&&score>0?"🏆 New personal best! ":""}Longest streak: ${maxStreak} in a row.</p>
+  ${missed.length?`<div class="rev"><b style="margin-bottom:4px">Review what you missed</b>${missed.map(m=>`<div><b>${m.q}</b><span>Answer: ${m.a}</span></div>`).join("")}</div>`:""}
+  <button class="btn" id="again">Play again</button><button class="btn ghost" id="hm" style="margin-top:10px">Home</button></div>`;
+  $("again").onclick=start;$("hm").onclick=home;
+}
+document.addEventListener("keydown",e=>{const k="1234".indexOf(e.key);if(k>-1&&run[i]&&$("fb")&&!locked&&document.querySelector(".opt")&&k<run[i].o.length)pick(k)});
+home();
+</script>
+</body>
+</html>
